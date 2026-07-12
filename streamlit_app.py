@@ -70,7 +70,12 @@ if st.button("Start Order"):
     st.session_state.order_meals = []
     st.switch_page("pages/start_order.py")
 
-meals_tab, calendar_tab = st.tabs(["Meals", "Calendar"])
+section = st.radio(
+    "View",
+    ["Meals", "Calendar", "Pantry"],
+    horizontal=True,
+    label_visibility="collapsed",
+)
 
 @st.dialog("Create a New Meal")
 def createMeal():
@@ -101,7 +106,7 @@ def editMeal(meal):
         st.session_state.meals.remove(meal)
         st.rerun()
 
-with meals_tab:
+if section == "Meals":
     # new meal button and grid of meal options
     with st.container(horizontal=True):
         if st.button("+ Create Meal"):
@@ -109,8 +114,7 @@ with meals_tab:
         for m in st.session_state.meals:
             if st.button(m["title"]):
                 editMeal(m)
-
-with calendar_tab:
+elif section == "Calendar":
     calendar_result = calendar(
         options=CALENDAR_OPTIONS,
         events=st.session_state.meal_events,
@@ -141,13 +145,11 @@ with calendar_tab:
         if submitted:
             create_calendar_event(meal_choice, event_date)
             st.rerun()
-
-
-
-st.title("Pantry")
-st.write("Manage your pantry items here.")
-# button to add new pantry items
-if st.button("Add Item"):
-    pass
-# list of ingredients user has using cookie-based login using streamlit-authenticator
-edited_ingredients = st.data_editor(st.session_state.ingredients, key="edited_ingredients", num_rows="dynamic")
+else:
+    st.title("Pantry")
+    st.write("Manage your pantry items here.")
+    # button to add new pantry items
+    if st.button("Add Item"):
+        pass
+    # list of ingredients user has using cookie-based login using streamlit-authenticator
+    edited_ingredients = st.data_editor(st.session_state.ingredients, key="edited_ingredients", num_rows="dynamic")
