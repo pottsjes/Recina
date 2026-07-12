@@ -17,6 +17,9 @@ if "order_meals" not in st.session_state:
     st.session_state.order_meals = []
 if "selected_calendar_event" not in st.session_state:
     st.session_state.selected_calendar_event = None
+# Initialize calendar state to force a re-render when tabs change
+if "calendar_key" not in st.session_state:
+    st.session_state.calendar_key = 0
 
 st.set_page_config(page_title="Recina", page_icon="🥗")
 
@@ -111,7 +114,7 @@ with calendar_tab:
     calendar_result = calendar(
         options=CALENDAR_OPTIONS,
         events=st.session_state.meal_events,
-        key="calendar",
+        key=f"cal_{st.session_state.calendar_key}",
     )
     if isinstance(calendar_result, dict):
         clicked_event = calendar_result.get("eventClick")
